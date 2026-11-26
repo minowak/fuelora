@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import stat_card, period_table, simple_table, vehicle_filter, yearly_table %}
+{% block title %}Distance statistics{% endblock %}
+{% block header %}Distance statistics{% endblock %}
+{% block subtitle %}<p class="subtitle">Kilometres driven between refuels and distance totals by period.</p>{% endblock %}
+{% block content %}
+  {{ vehicle_filter(vehicles, vehicle_id, '/stats/distance') }}
+
+  <section class="stat-grid">
+    {{ stat_card('Total distance', stats.summary.distance_km, 'km', 'between recorded refuels') }}
+    {{ stat_card('Distance this year', stats.periods.this_year.distance_km, 'km', 'current calendar year', 'accent') }}
+    {{ stat_card('Distance this month', stats.periods.this_month.distance_km, 'km', 'current calendar month', 'accent') }}
+    {{ stat_card('Average per refuel', stats.summary.avg_distance, 'km', 'between consecutive refuels', 'warm') }}
+  </section>
+
+  <div class="stats-columns">
+    <section class="panel">
+      <div class="panel-head"><h2>Distance by period</h2></div>
+      {{ period_table(stats.periods, 'distance_km', 'Distance', 'km', 1) }}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Distance between refuels</h2><span class="panel-meta">km</span></div>
+      {{ simple_table([
+        ('Shortest ever distance', stats.summary.min_distance|fmt(1) ~ ' km'),
+        ('Average distance', stats.summary.avg_distance|fmt(1) ~ ' km'),
+        ('Longest ever distance', stats.summary.max_distance|fmt(1) ~ ' km')
+      ]) }}
+      <div class="panel-head subhead"><h2>Odometer range</h2></div>
+      {{ simple_table([
+        ('First recorded', stats.summary.first_odometer|fmt(0) ~ ' km' ~ (' · ' ~ stats.summary.first_date|fmt_date if stats.summary.first_date else '')),
+        ('Last recorded', stats.summary.last_odometer|fmt(0) ~ ' km' ~ (' · ' ~ stats.summary.last_date|fmt_date if stats.summary.last_date else '')),
+        ('Total covered', stats.summary.distance_km|fmt(1) ~ ' km')
+      ]) }}
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Yearly overview</h2></div>
+    {{ yearly_table(stats.yearly) }}
+  </section>
+{% endblock %}

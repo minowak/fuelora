@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit entry' if entry else 'Log fuel' }}{% endblock %}
+{% block header %}{{ 'Edit fuel entry' if entry else 'Log fuel' }}{% endblock %}
+{% block subtitle %}<p class="subtitle">All values are metric: kilometres, litres and cost per litre.</p>{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  {% if errors %}
+    <div class="alert alert-error">
+      {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <form method="post" action="{{ action }}" class="form-grid">
+    <label>
+      <span>Vehicle</span>
+      <select name="vehicle_id" required>
+        {% for vehicle in vehicles %}
+          <option value="{{ vehicle.id }}" {{ 'selected' if vehicle_id|string == vehicle.id|string }}>{{ vehicle.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Date</span>
+      <input type="date" name="date" value="{{ values.date }}" required>
+    </label>
+    <label>
+      <span>Odometer (km)</span>
+      <input type="number" name="odometer_km" step="0.1" min="0" value="{{ values.odometer_km or '' }}" required>
+    </label>
+    <label>
+      <span>Fuel amount (L)</span>
+      <input type="number" name="fuel_liters" step="0.01" min="0.01" value="{{ values.fuel_liters or '' }}" id="fuel" required>
+    </label>
+    <label>
+      <span>Price per litre ({{ currency }}/L)</span>
+      <input type="number" name="price_per_liter" step="0.001" min="0" value="{{ values.price_per_liter or '' }}" id="unit-price" required>
+    </label>
+    <label>
+      <span>Total price ({{ currency }})</span>
+      <input type="number" name="total_price" step="0.01" min="0" value="{{ values.total_price or '' }}" id="total-price">
+      <small class="field-hint">Filled in automatically, editable if the receipt differs.</small>
+    </label>
+    <label>
+      <span>Station <span class="optional">optional</span></span>
+      <input type="text" name="station" maxlength="160" value="{{ values.station or '' }}" placeholder="e.g. Orlen Kraków">
+    </label>
+    <label class="wide">
+      <span>Notes <span class="optional">optional</span></span>
+      <input type="text" name="notes" maxlength="500" value="{{ values.notes or '' }}">
+    </label>
+    <div class="form-actions wide">
+      <button class="btn btn-primary" type="submit">{{ 'Save changes' if entry else 'Save entry' }}</button>
+      <a class="btn btn-ghost" href="/">Cancel</a>
+    </div>
+  </form>
+</section>
+<script>
+  const fuel = document.getElementById('fuel');
+  const unitPrice = document.getElementById('unit-price');
+  const total = document.getElementById('total-price');
+  let totalEdited = Boolean(total.value);
+  total.addEventListener('input', () => { totalEdited = true; });
+  function updateTotal() {
+    if (totalEdited) return;
+    const amount = Number(fuel.value);
+    const price = Number(unitPrice.value);
+    if (amount > 0 && price >= 0) total.value = (amount * price).toFixed(2);
+  }
+  fuel.addEventListener('input', updateTotal);
+  unitPrice.addEventListener('input', updateTotal);
+  updateTotal();
+</script>
+{% endblock %}

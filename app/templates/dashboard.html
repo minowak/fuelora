@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import stat_card, vehicle_filter %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}Dashboard{% endblock %}
+{% block subtitle %}<p class="subtitle">All refuels, newest first.</p>{% endblock %}
+{% block content %}
+  {{ vehicle_filter(vehicles, vehicle_id, '/') }}
+
+  <section class="stat-grid">
+    {{ stat_card('Fuel entries', stats.summary.count, '', 'all recorded refuels') }}
+    {{ stat_card('Average consumption', stats.summary.avg_consumption, 'l/100km', 'overall, distance weighted', 'accent') }}
+    {{ stat_card('Total distance', stats.summary.distance_km, 'km', 'between recorded refuels') }}
+    {{ stat_card('Total spent', stats.summary.cost, currency, 'all fuel entries', 'warm') }}
+  </section>
+
+  {% if stats.latest %}
+  <section class="panel latest-panel">
+    <div>
+      <span class="eyebrow">Latest refuel · {{ stats.latest.date|fmt_date }}</span>
+      <div class="latest-title">{{ stats.latest.vehicle_name }} · {{ stats.latest.odometer_km|fmt(0) }} km</div>
+    </div>
+    <div class="latest-metrics">
+      <span><b>{{ stats.latest.fuel_liters|fmt }}</b> <span class="unit">L</span></span>
+      <span><b>{{ stats.latest.consumption|fmt }}</b> <span class="unit">l/100km</span></span>
+      <span><b>{{ stats.latest.total_price|fmt }}</b> <span class="unit">{{ currency }}</span></span>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Fuel log</h2>
+      <span class="panel-meta">{{ total_entries }} entries{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</span>
+    </div>
+    {% if rows %}
+    <div class="table-scroll">
+      <table class="data-table log-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Vehicle</th>
+            <th class="num">Mileage</th>
+            <th class="num">Distance</th>
+            <th class="num">Fuel</th>
+            <th class="num">Price / L</th>
+            <th class="num">Total</th>
+            <th class="num">l/100km</th>
+            <th class="num">{{ currency }}/km</th>
+            <th class="num"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in rows %}
+          <tr>
+            <td>
+              <span class="strong">{{ entry.date|fmt_date }}</span>
+              {% if entry.station %}<span class="cell-sub">{{ entry.station }}</span>{% endif %}
+            </td>
+            <td>{{ entry.vehicle_name or '—' }}</td>
+            <td class="num">{{ entry.odometer_km|fmt(0) }} <span class="unit">km</span></td>
+            <td class="num">{{ entry.distance_km|fmt(0) if entry.distance_km is not none else '—' }}{% if entry.distance_km is not none %} <span class="unit">km</span>{% endif %}</td>
+            <td class="num">{{ entry.fuel_liters|fmt }} <span class="unit">L</span></td>
+            <td class="num">{{ entry.price_per_liter|fmt(3) }}</td>
+            <td class="num">{{ entry.total_price|fmt }} <span class="unit">{{ currency }}</span></td>
+            <td class="num"><span class="badge">{{ entry.consumption|fmt if entry.consumption is not none else '—' }}</span></td>
+            <td class="num">{{ entry.cost_per_km|fmt(3) if entry.cost_per_km is not none else '—' }}</td>
+            <td class="num actions">
+              <a href="/entries/{{ entry.id }}/edit" title="Edit">Edit</a>
+              <form method="post" action="/entries/{{ entry.id }}/delete" onsubmit="return confirm('Delete this fuel entry?');">
+                <button type="submit" class="link-danger" title="Delete">Del</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}<a class="btn btn-ghost" href="/?page={{ page - 1 }}{% if vehicle_id %}&vehicle_id={{ vehicle_id }}{% endif %}">← Previous</a>{% endif %}
+      <span>Page {{ page }} / {{ pages }}</span>
+      {% if page < pages %}<a class="btn btn-ghost" href="/?page={{ page + 1 }}{% if vehicle_id %}&vehicle_id={{ vehicle_id }}{% endif %}">Next →</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <h3>No fuel entries yet</h3>
+      <p>Log a refuel or import your Fuelio CSV to get started.</p>
+      <div class="empty-actions">
+        <a class="btn btn-primary" href="/entries/new">Log fuel</a>
+        <a class="btn btn-ghost" href="/import">Import CSV</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}

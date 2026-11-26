@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import stat_card %}
+{% block title %}Vehicles{% endblock %}
+{% block header %}Vehicles{% endblock %}
+{% block subtitle %}<p class="subtitle">Manage the vehicles in your fuel journal.</p>{% endblock %}
+{% block content %}
+  {% if errors %}
+    <div class="alert alert-error">{% for error in errors %}<div>{{ error }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <div class="split-layout">
+    <section class="panel">
+      <div class="panel-head"><h2>Your vehicles</h2><span class="panel-meta">{{ vehicles|length }}</span></div>
+      {% if per_vehicle %}
+        <div class="vehicle-list">
+          {% for item in per_vehicle %}
+            {% set vehicle = item.vehicle %}
+            <div class="vehicle-item">
+              <div class="vehicle-main">
+                <span class="vehicle-avatar">{{ vehicle.name[:1]|upper }}</span>
+                <div>
+                  <div class="strong">{{ vehicle.name }}</div>
+                  <div class="cell-sub">
+                    {{ [vehicle.make, vehicle.model]|select|join(' ') or 'No make/model' }}
+                    {% if item.stats.last_odometer is not none %}· {{ item.stats.last_odometer|fmt(0) }} km on the clock{% endif %}
+                  </div>
+                  {% if vehicle.notes %}<div class="cell-sub">{{ vehicle.notes }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="vehicle-stats">
+                <span><b>{{ item.stats.count }}</b> entries</span>
+                <span><b>{{ item.stats.avg_consumption|fmt }}</b> l/100km</span>
+                <span><b>{{ item.stats.cost|fmt }}</b> {{ currency }}</span>
+              </div>
+              <details class="vehicle-edit">
+                <summary>Edit</summary>
+                <form method="post" action="/vehicles/{{ vehicle.id }}" class="form-stack compact-form">
+                  <label><span>Name</span><input type="text" name="name" value="{{ vehicle.name }}" required></label>
+                  <label><span>Make</span><input type="text" name="make" value="{{ vehicle.make or '' }}"></label>
+                  <label><span>Model</span><input type="text" name="model" value="{{ vehicle.model or '' }}"></label>
+                  <label><span>Notes</span><input type="text" name="notes" value="{{ vehicle.notes or '' }}"></label>
+                  <button class="btn btn-primary" type="submit">Save</button>
+                </form>
+                <form method="post" action="/vehicles/{{ vehicle.id }}/delete" onsubmit="return confirm('Delete {{ vehicle.name }} and all its fuel entries?');">
+                  <button type="submit" class="link-danger">Delete vehicle</button>
+                </form>
+              </details>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No vehicles yet</h3>
+          <p>Add your first vehicle, then start logging fuel entries.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel side-panel">
+      <div class="panel-head"><h2>Add vehicle</h2></div>
+      <form method="post" action="/vehicles" class="form-stack">
+        <label><span>Name *</span><input type="text" name="name" maxlength="120" required autofocus></label>
+        <label><span>Make</span><input type="text" name="make" maxlength="120"></label>
+        <label><span>Model</span><input type="text" name="model" maxlength="120"></label>
+        <label><span>Notes</span><input type="text" name="notes" maxlength="500"></label>
+        <button class="btn btn-primary btn-block" type="submit">Add vehicle</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

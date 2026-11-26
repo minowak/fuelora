@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block header %}Settings{% endblock %}
+{% block subtitle %}<p class="subtitle">Account and display settings.</p>{% endblock %}
+{% block content %}
+  <div class="split-layout">
+    <section class="panel side-panel">
+      <div class="panel-head"><h2>Account</h2></div>
+      <div class="settings-list">
+        <div><span>Signed in as</span><b>{{ username }}</b></div>
+        <div><span>Units</span><b>Metric (km, L, l/100km)</b></div>
+        <div><span>Currency</span><b>{{ currency }}</b></div>
+        <div><span>Change currency</span><small>Set <code>FUELORA_CURRENCY</code> in docker-compose.yml and restart.</small></div>
+      </div>
+    </section>
+    <section class="panel side-panel">
+      <div class="panel-head"><h2>Change password</h2></div>
+      {% if errors %}<div class="alert alert-error">{% for error in errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+      <form method="post" action="/settings/password" class="form-stack">
+        <label><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="8" required></label>
+        <label><span>Confirm new password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn btn-primary btn-block" type="submit">Update password</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

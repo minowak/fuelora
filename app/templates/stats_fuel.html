@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import stat_card, period_table, simple_table, vehicle_filter, yearly_table %}
+{% block title %}Fuel statistics{% endblock %}
+{% block header %}Fuel statistics{% endblock %}
+{% block subtitle %}<p class="subtitle">Consumption, refuels and fuel volumes across all recorded entries.</p>{% endblock %}
+{% block content %}
+  {{ vehicle_filter(vehicles, vehicle_id, '/stats/fuel') }}
+
+  <section class="stat-grid">
+    {{ stat_card('Total fuel tanked', stats.summary.liters, 'L', 'all time') }}
+    {{ stat_card('Fuel this year', stats.periods.this_year.liters, 'L', 'current calendar year', 'accent') }}
+    {{ stat_card('Fuel this month', stats.periods.this_month.liters, 'L', 'current calendar month', 'accent') }}
+    {{ stat_card('Average consumption', stats.summary.avg_consumption, 'l/100km', 'distance weighted', 'warm') }}
+  </section>
+
+  <div class="stats-columns">
+    <section class="panel">
+      <div class="panel-head"><h2>Fuel tanked by period</h2></div>
+      {{ period_table(stats.periods, 'liters', 'Fuel', 'L', 2) }}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Refuel amounts</h2><span class="panel-meta">per entry</span></div>
+      {{ simple_table([
+        ('Lowest ever fuel amount', stats.summary.min_fuel|fmt ~ ' L'),
+        ('Average fuel amount', stats.summary.avg_fuel|fmt ~ ' L'),
+        ('Highest ever fuel amount', stats.summary.max_fuel|fmt ~ ' L')
+      ]) }}
+      <div class="panel-head subhead"><h2>Fuel consumption</h2><span class="panel-meta">l/100km</span></div>
+      {{ simple_table([
+        ('Average consumption (overall)', stats.summary.avg_consumption|fmt ~ ' l/100km'),
+        ('Average of individual refuels', stats.summary.avg_consumption_per_entry|fmt ~ ' l/100km'),
+        ('Lowest ever consumption', stats.summary.min_consumption|fmt ~ ' l/100km'),
+        ('Highest ever consumption', stats.summary.max_consumption|fmt ~ ' l/100km'),
+        ('Entries with distance data', stats.summary.consumption_samples)
+      ]) }}
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Yearly overview</h2></div>
+    {{ yearly_table(stats.yearly) }}
+  </section>
+{% endblock %}

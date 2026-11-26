@@ -1,0 +1,17 @@
+services:
+  fuelora:
+    build: .
+    image: fuelora:latest
+    container_name: fuelora
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      FUELORA_USERNAME: ${FUELORA_USERNAME:-admin}
+      FUELORA_PASSWORD: ${FUELORA_PASSWORD:-}
+      FUELORA_SECRET_KEY: ${FUELORA_SECRET_KEY:-}
+      FUELORA_CURRENCY: ${FUELORA_CURRENCY:-PLN}
+      FUELORA_COOKIE_SECURE: ${FUELORA_COOKIE_SECURE:-}
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - ./data:/app/data

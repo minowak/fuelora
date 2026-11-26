@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import vehicle_filter, yearly_table %}
+{% block title %}Charts{% endblock %}
+{% block header %}Charts{% endblock %}
+{% block subtitle %}<p class="subtitle">Consumption, distance, running costs and fuel volumes month by month.</p>{% endblock %}
+{% block content %}
+  {{ vehicle_filter(vehicles, vehicle_id, '/charts') }}
+
+  <section class="chart-grid">
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Fuel consumption</h2><span class="panel-meta">l/100km per month</span></div>
+      <div class="chart-box"><canvas id="consumption-chart"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Distance</h2><span class="panel-meta">km per month</span></div>
+      <div class="chart-box"><canvas id="distance-chart"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Cost per km</h2><span class="panel-meta">{{ currency }}/km per month</span></div>
+      <div class="chart-box"><canvas id="cost-km-chart"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Total costs</h2><span class="panel-meta">{{ currency }} per month</span></div>
+      <div class="chart-box"><canvas id="cost-chart"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Fuel volume</h2><span class="panel-meta">litres per month</span></div>
+      <div class="chart-box"><canvas id="liters-chart"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h2>Fuel price</h2><span class="panel-meta">{{ currency }}/L per month</span></div>
+      <div class="chart-box"><canvas id="price-chart"></canvas></div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Yearly overview</h2></div>
+    {{ yearly_table(stats.yearly) }}
+  </section>
+
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script>
+    const chartData = {{ chart_data|tojson }};
+    Chart.defaults.font.family = "'Outfit', sans-serif";
+    Chart.defaults.color = '#6f7784';
+    const gridColor = 'rgba(31, 46, 40, 0.07)';
+    const palette = {
+      green: '#2f7d5b',
+      amber: '#c07b26',
+      blue: '#3f6ea8',
+      slate: '#586b7a'
+    };
+
+    function baseOptions(unit, isMoney) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#16241d',
+            padding: 10,
+            callbacks: {
+              label: (ctx) => {
+                const value = ctx.parsed.y;
+                if (value === null) return 'No data';
+                const formatted = Number(value).toLocaleString('en-US', {
+                  minimumFractionDigits: 2, maximumFractionDigits: 2
+                });
+                return `${formatted} ${unit}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }
+          },
+          y: {
+            beginAtZero: false,
+            grid: { color: gridColor },
+            border: { display: false },
+            ticks: {
+              callback: (value) => Number(value).toLocaleString('en-US', {
+                maximumFractionDigits: isMoney ? 2 : 1
+              })
+            }
+          }
+        }
+      };
+    }
+
+    function lineChart(id, label, values, color, unit, isMoney) {
+      new Chart(document.getElementById(id), {
+        type: 'line',
+        data: {
+          labels: chartData.labels,
+          datasets: [{
+            label,
+            data: values,
+            borderColor: color,
+            backgroundColor: color + '1f',
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 5,
+            tension: 0.3,
+            spanGaps: false,
+            fill: true
+          }]
+        },
+        options: baseOptions(unit, isMoney)
+      });
+    }
+
+    function barChart(id, label, values, color, unit, isMoney) {
+      new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: {
+          labels: chartData.labels,
+          datasets: [{
+            label,
+            data: values,
+            backgroundColor: color + 'cc',
+            hoverBackgroundColor: color,
+            borderRadius: 4,
+            maxBarThickness: 28
+          }]
+        },
+        options: baseOptions(unit, isMoney)
+      });
+    }
+
+    if (chartData.labels.length === 0) {
+      document.querySelectorAll('.chart-box').forEach((box) => {
+        box.innerHTML = '<p class="empty">No chart data yet — log a few refuels first.</p>';
+      });
+    } else {
+      lineChart('consumption-chart', 'Consumption', chartData.consumption, palette.green, 'l/100km', false);
+      barChart('distance-chart', 'Distance', chartData.distance, palette.blue, 'km', false);
+      lineChart('cost-km-chart', 'Cost per km', chartData.costPerKm, palette.amber, chartData.currency + '/km', true);
+      barChart('cost-chart', 'Spent', chartData.cost, palette.amber, chartData.currency, true);
+      barChart('liters-chart', 'Fuel', chartData.liters, palette.green, 'L', false);
+      lineChart('price-chart', 'Price per litre', chartData.pricePerLiter, palette.slate, chartData.currency + '/L', true);
+    }
+  </script>
+{% endblock %}

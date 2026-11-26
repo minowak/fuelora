@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import stat_card, period_table, simple_table, vehicle_filter, yearly_table %}
+{% block title %}Cost statistics{% endblock %}
+{% block header %}Cost statistics{% endblock %}
+{% block subtitle %}<p class="subtitle">What you spent, what you paid per litre and the cost of every kilometre.</p>{% endblock %}
+{% block content %}
+  {{ vehicle_filter(vehicles, vehicle_id, '/stats/costs') }}
+
+  <section class="stat-grid">
+    {{ stat_card('Total spent', stats.summary.cost, currency, 'all time') }}
+    {{ stat_card('Spent this year', stats.periods.this_year.cost, currency, 'current calendar year', 'accent') }}
+    {{ stat_card('Spent this month', stats.periods.this_month.cost, currency, 'current calendar month', 'accent') }}
+    {{ stat_card('Average cost per km', stats.summary.avg_cost_per_km, currency ~ '/km', 'distance weighted', 'warm') }}
+  </section>
+
+  <div class="stats-columns">
+    <section class="panel">
+      <div class="panel-head"><h2>Spent by period</h2></div>
+      {{ period_table(stats.periods, 'cost', 'Spent', currency, 2) }}
+      <div class="panel-head subhead"><h2>Refuel costs</h2><span class="panel-meta">per entry</span></div>
+      {{ simple_table([
+        ('Lowest ever refuel cost', stats.summary.min_cost|fmt ~ ' ' ~ currency),
+        ('Average refuel cost', stats.summary.avg_cost|fmt ~ ' ' ~ currency),
+        ('Highest ever refuel cost', stats.summary.max_cost|fmt ~ ' ' ~ currency)
+      ]) }}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Price per litre</h2><span class="panel-meta">{{ currency }}/L</span></div>
+      {{ simple_table([
+        ('Average price per litre', stats.summary.avg_price_per_liter|fmt(3) ~ ' ' ~ currency ~ '/L'),
+        ('Lowest ever price', stats.summary.min_price_per_liter|fmt(3) ~ ' ' ~ currency ~ '/L'),
+        ('Highest ever price', stats.summary.max_price_per_liter|fmt(3) ~ ' ' ~ currency ~ '/L')
+      ]) }}
+      <div class="panel-head subhead"><h2>Cost per kilometre</h2><span class="panel-meta">{{ currency }}/km</span></div>
+      {{ simple_table([
+        ('Average cost per km', stats.summary.avg_cost_per_km|fmt(3) ~ ' ' ~ currency ~ '/km'),
+        ('Lowest ever cost per km', stats.summary.min_cost_per_km|fmt(3) ~ ' ' ~ currency ~ '/km'),
+        ('Highest ever cost per km', stats.summary.max_cost_per_km|fmt(3) ~ ' ' ~ currency ~ '/km')
+      ]) }}
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Yearly overview</h2></div>
+    {{ yearly_table(stats.yearly) }}
+  </section>
+{% endblock %}

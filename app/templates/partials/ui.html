@@ -1,0 +1,80 @@
+{% macro stat_card(label, value, suffix='', hint='', tone='') %}
+<div class="stat-card {{ tone }}">
+  <span class="stat-label">{{ label }}</span>
+  <span class="stat-value">{{ value }}{% if suffix %}<small>{{ suffix }}</small>{% endif %}</span>
+  {% if hint %}<span class="stat-hint">{{ hint }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro period_table(periods, key, label, suffix='', digits=2) %}
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr><th>Period</th><th class="num">{{ label }}</th><th class="num">Fuel-ups</th><th class="num">Distance</th></tr>
+    </thead>
+    <tbody>
+      {% for code, title in [('this_month','This month'), ('last_month','Last month'), ('this_year','This year'), ('last_year','Last year'), ('all_time','All time')] %}
+        {% set p = periods[code] %}
+        <tr class="{{ 'row-total' if code == 'all_time' }}">
+          <td>{{ title }}</td>
+          <td class="num">{{ p[key]|fmt(digits) }}{% if suffix %} <span class="unit">{{ suffix }}</span>{% endif %}</td>
+          <td class="num">{{ p.count }}</td>
+          <td class="num">{{ p.distance_km|fmt(1) }} <span class="unit">km</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro vehicle_filter(vehicles, vehicle_id, path) %}
+{% if vehicles|length > 1 %}
+<form class="filter-bar" method="get" action="{{ path }}">
+  <label for="vehicle-filter">Vehicle</label>
+  <select id="vehicle-filter" name="vehicle_id" onchange="this.form.submit()">
+    <option value="" {{ 'selected' if not vehicle_id }}>All vehicles</option>
+    {% for vehicle in vehicles %}
+      <option value="{{ vehicle.id }}" {{ 'selected' if vehicle_id == vehicle.id }}>{{ vehicle.name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="btn btn-ghost" type="submit">Apply</button></noscript>
+</form>
+{% endif %}
+{% endmacro %}
+
+{% macro simple_table(rows) %}
+<div class="table-scroll">
+  <table class="data-table">
+    <tbody>
+      {% for label, value in rows %}
+        <tr><td>{{ label }}</td><td class="num">{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro yearly_table(yearly) %}
+{% if yearly %}
+<div class="table-scroll">
+  <table class="data-table">
+    <thead><tr><th>Year</th><th class="num">Fuel-ups</th><th class="num">Fuel</th><th class="num">Distance</th><th class="num">Consumption</th><th class="num">Cost</th><th class="num">Cost/km</th></tr></thead>
+    <tbody>
+      {% for row in yearly %}
+        <tr>
+          <td class="strong">{{ row.year }}</td>
+          <td class="num">{{ row.count }}</td>
+          <td class="num">{{ row.liters|fmt }} <span class="unit">L</span></td>
+          <td class="num">{{ row.distance_km|fmt(1) }} <span class="unit">km</span></td>
+          <td class="num">{{ row.consumption|fmt }} <span class="unit">l/100km</span></td>
+          <td class="num">{{ row.cost|fmt }} <span class="unit">{{ currency }}</span></td>
+          <td class="num">{{ row.cost_per_km|fmt(3) }} <span class="unit">{{ currency }}/km</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">No fuel entries yet. Log your first refuel to see yearly overviews.</p>
+{% endif %}
+{% endmacro %}
