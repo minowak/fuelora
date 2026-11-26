@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <meta name="theme-color" content="#15251d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.css">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -16,33 +24,33 @@
       <nav class="side-nav">
         <span class="nav-caption">OVERVIEW</span>
         <a class="nav-link {{ 'active' if request.url.path == '/' }}" href="/">
-          <span class="nav-icon">▦</span> Dashboard
+          <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
         </a>
         <a class="nav-link {{ 'active' if request.url.path == '/charts' }}" href="/charts">
-          <span class="nav-icon">◫</span> Charts
+          <i class="bi bi-graph-up" aria-hidden="true"></i> Charts
         </a>
         <a class="nav-link {{ 'active' if request.url.path.startswith('/vehicles') }}" href="/vehicles">
-          <span class="nav-icon">▣</span> Vehicles
+          <i class="bi bi-car-front" aria-hidden="true"></i> Vehicles
         </a>
         <a class="nav-link {{ 'active' if request.url.path.startswith('/entries/new') }}" href="/entries/new">
-          <span class="nav-icon">＋</span> Log fuel
+          <i class="bi bi-fuel-pump" aria-hidden="true"></i> Log fuel
         </a>
         <span class="nav-caption">STATISTICS</span>
         <a class="nav-link {{ 'active' if request.url.path == '/stats/fuel' }}" href="/stats/fuel">
-          <span class="nav-icon">◆</span> Fuel
+          <i class="bi bi-droplet" aria-hidden="true"></i> Fuel
         </a>
         <a class="nav-link {{ 'active' if request.url.path == '/stats/costs' }}" href="/stats/costs">
-          <span class="nav-icon">◇</span> Costs
+          <i class="bi bi-cash-coin" aria-hidden="true"></i> Costs
         </a>
         <a class="nav-link {{ 'active' if request.url.path == '/stats/distance' }}" href="/stats/distance">
-          <span class="nav-icon">↗</span> Distance
+          <i class="bi bi-signpost-split" aria-hidden="true"></i> Distance
         </a>
         <span class="nav-caption">DATA</span>
         <a class="nav-link {{ 'active' if request.url.path.startswith('/import') }}" href="/import">
-          <span class="nav-icon">⇩</span> Import
+          <i class="bi bi-download" aria-hidden="true"></i> Import
         </a>
         <a class="nav-link {{ 'active' if request.url.path.startswith('/settings') }}" href="/settings">
-          <span class="nav-icon">⚙</span> Settings
+          <i class="bi bi-gear" aria-hidden="true"></i> Settings
         </a>
       </nav>
       <div class="sidebar-foot">
@@ -58,7 +66,7 @@
           {% block subtitle %}{% endblock %}
         </div>
         <div class="topbar-actions">
-          <a class="btn btn-primary" href="/entries/new">＋ Log fuel</a>
+          <a class="btn btn-primary" href="/entries/new"><i class="bi bi-fuel-pump" aria-hidden="true"></i> Log fuel</a>
         </div>
       </header>
       <div class="content">
@@ -76,5 +84,12 @@
       </div>
     </main>
   </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -64,6 +64,32 @@ templates.env.globals.update(
     today=date.today(),
 )
 
+MANIFEST = {
+    "name": APP_NAME,
+    "short_name": APP_NAME,
+    "description": "Vehicle fuel consumption journal",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#f3f6f3",
+    "theme_color": "#15251d",
+    "icons": [
+        {
+            "src": "/static/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any",
+        },
+        {
+            "src": "/static/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable",
+        },
+    ],
+}
+
 IMPORT_STORE: dict[str, tuple[float, ImportPreview]] = {}
 
 
@@ -82,7 +108,13 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 @app.middleware("http")
 async def auth_guard(request: Request, call_next):
     path = request.url.path
-    if path.startswith("/static") or path in {"/login", "/logout", "/health"}:
+    if path.startswith("/static") or path in {
+        "/login",
+        "/logout",
+        "/health",
+        "/manifest.webmanifest",
+        "/service-worker.js",
+    }:
         request.state.user = user_from_request(request)
         return await call_next(request)
     username = user_from_request(request)
@@ -193,6 +225,20 @@ def stats_context(db: Session, vehicle_id: int | None) -> dict:
 @app.get("/health")
 async def health():
     return JSONResponse({"status": "ok"})
+
+
+@app.get("/manifest.webmanifest")
+async def manifest():
+    return JSONResponse(MANIFEST, media_type="application/manifest+json")
+
+
+@app.get("/service-worker.js")
+async def service_worker():
+    return FileResponse(
+        BASE_DIR / "static" / "service-worker.js",
+        media_type="application/javascript",
+        headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"},
+    )
 
 
 @app.get("/login", response_class=HTMLResponse)

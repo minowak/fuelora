@@ -103,7 +103,8 @@ h3 { font-size: 1.05rem; }
 }
 .nav-link:hover { background: var(--sidebar-soft); text-decoration: none; color: #fff; }
 .nav-link.active { background: #2c6247; color: #fff; }
-.nav-icon { width: 18px; text-align: center; opacity: 0.85; font-size: 1rem; }
+.nav-link .bi { width: 18px; font-size: 0.75rem; line-height: 1; }
+.btn .bi { font-size: 0.95rem; }
 
 .sidebar-foot {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -195,6 +196,7 @@ h3 { font-size: 1.05rem; }
 }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .panel-head.subhead { margin-top: 26px; }
+.panel.yearly-panel { margin-top: 20px; }
 .panel-meta { color: var(--muted); font-size: 0.82rem; }
 
 .latest-panel { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 22px; background: linear-gradient(100deg, #f6fbf7, #fff); }
