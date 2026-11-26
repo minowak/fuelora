@@ -1,4 +1,4 @@
-const CACHE = 'fuelora-v2';
+const CACHE = 'fuelora-v4';
 const PRECACHE = [
   '/static/offline.html',
   '/static/vendor/bootstrap-icons/bootstrap-icons.css',

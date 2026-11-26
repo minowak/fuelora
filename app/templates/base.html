@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
   <meta name="theme-color" content="#15251d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script>
+    if (navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+      document.documentElement.setAttribute('data-pwa', '');
+    }
+  </script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
@@ -23,35 +28,46 @@
       </a>
       <nav class="side-nav">
         <span class="nav-caption">OVERVIEW</span>
-        <a class="nav-link {{ 'active' if request.url.path == '/' }}" href="/">
+        <a class="nav-link primary-link {{ 'active' if request.url.path == '/' }}" href="/">
           <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
         </a>
-        <a class="nav-link {{ 'active' if request.url.path == '/charts' }}" href="/charts">
+        <a class="nav-link primary-link {{ 'active' if request.url.path == '/charts' }}" href="/charts">
           <i class="bi bi-graph-up" aria-hidden="true"></i> Charts
         </a>
-        <a class="nav-link {{ 'active' if request.url.path.startswith('/vehicles') }}" href="/vehicles">
+        <a class="nav-link primary-link {{ 'active' if request.url.path.startswith('/vehicles') }}" href="/vehicles">
           <i class="bi bi-car-front" aria-hidden="true"></i> Vehicles
         </a>
-        <a class="nav-link {{ 'active' if request.url.path.startswith('/entries/new') }}" href="/entries/new">
+        <a class="nav-link primary-link {{ 'active' if request.url.path.startswith('/entries/new') }}" href="/entries/new">
           <i class="bi bi-fuel-pump" aria-hidden="true"></i> Log fuel
         </a>
         <span class="nav-caption">STATISTICS</span>
-        <a class="nav-link {{ 'active' if request.url.path == '/stats/fuel' }}" href="/stats/fuel">
+        <a class="nav-link secondary-link {{ 'active' if request.url.path == '/stats/fuel' }}" href="/stats/fuel">
           <i class="bi bi-droplet" aria-hidden="true"></i> Fuel
         </a>
-        <a class="nav-link {{ 'active' if request.url.path == '/stats/costs' }}" href="/stats/costs">
+        <a class="nav-link secondary-link {{ 'active' if request.url.path == '/stats/costs' }}" href="/stats/costs">
           <i class="bi bi-cash-coin" aria-hidden="true"></i> Costs
         </a>
-        <a class="nav-link {{ 'active' if request.url.path == '/stats/distance' }}" href="/stats/distance">
+        <a class="nav-link secondary-link {{ 'active' if request.url.path == '/stats/distance' }}" href="/stats/distance">
           <i class="bi bi-signpost-split" aria-hidden="true"></i> Distance
         </a>
         <span class="nav-caption">DATA</span>
-        <a class="nav-link {{ 'active' if request.url.path.startswith('/import') }}" href="/import">
+        <a class="nav-link secondary-link {{ 'active' if request.url.path.startswith('/import') }}" href="/import">
           <i class="bi bi-download" aria-hidden="true"></i> Import
         </a>
-        <a class="nav-link {{ 'active' if request.url.path.startswith('/settings') }}" href="/settings">
+        <a class="nav-link secondary-link {{ 'active' if request.url.path.startswith('/settings') }}" href="/settings">
           <i class="bi bi-gear" aria-hidden="true"></i> Settings
         </a>
+        <button class="nav-link more-toggle {{ 'active' if request.url.path.startswith(('/stats', '/import', '/settings')) }}" type="button" aria-expanded="false" aria-controls="more-menu">
+          <i class="bi bi-three-dots" aria-hidden="true"></i> More
+        </button>
+        <div class="more-menu" id="more-menu">
+          <a href="/stats/fuel"><i class="bi bi-droplet" aria-hidden="true"></i> Fuel stats</a>
+          <a href="/stats/costs"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cost stats</a>
+          <a href="/stats/distance"><i class="bi bi-signpost-split" aria-hidden="true"></i> Distance stats</a>
+          <a href="/import"><i class="bi bi-download" aria-hidden="true"></i> Import</a>
+          <a href="/settings"><i class="bi bi-gear" aria-hidden="true"></i> Settings</a>
+          <a href="/logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</a>
+        </div>
       </nav>
       <div class="sidebar-foot">
         <span class="sidebar-user">{{ request.state.user }}</span>
@@ -70,6 +86,7 @@
         </div>
       </header>
       <div class="content">
+        <div class="pwa-title">{{ self.header() }}</div>
         {% set notice = request.query_params.get('notice') %}
         {% if notice %}
           <div class="alert">
@@ -85,6 +102,22 @@
     </main>
   </div>
   <script>
+    const moreToggle = document.querySelector('.more-toggle');
+    const moreMenu = document.getElementById('more-menu');
+    if (moreToggle && moreMenu) {
+      const closeMore = () => {
+        moreMenu.classList.remove('open');
+        moreToggle.setAttribute('aria-expanded', 'false');
+      };
+      moreToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const open = moreMenu.classList.toggle('open');
+        moreToggle.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.more-menu')) closeMore();
+      });
+    }
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});

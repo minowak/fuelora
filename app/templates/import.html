@@ -3,8 +3,8 @@
 {% block header %}Import data{% endblock %}
 {% block subtitle %}<p class="subtitle">Import a Fuelio CSV export. Extra columns are ignored; duplicates are skipped.</p>{% endblock %}
 {% block content %}
-  <div class="split-layout">
-    <section class="panel side-panel">
+  <div class="import-layout">
+    <section class="panel upload-panel">
       <div class="panel-head"><h2>Upload CSV</h2></div>
       <form method="post" action="/import/preview" enctype="multipart/form-data" class="form-stack">
         <label>
@@ -63,7 +63,7 @@
     <section class="panel">
       <div class="empty-state">
         <h3>Nothing to preview yet</h3>
-        <p>Upload a CSV on the left to check what will be imported before saving anything.</p>
+        <p>Upload a CSV above to check what will be imported before saving anything.</p>
       </div>
     </section>
     {% endif %}

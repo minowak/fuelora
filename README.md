@@ -65,7 +65,7 @@ Only the `## Vehicle` section (vehicle name) and the `## Log` section (date, odo
 
 ## PWA on iPhone
 
-Service workers require a secure context, so serve Fuelora over HTTPS (for example through a reverse proxy) or from `localhost`. Then open the site in Safari, tap **Share** → **Add to Home Screen**. The app icon, standalone display and offline fallback are included. Set `FUELORA_COOKIE_SECURE=1` when using HTTPS.
+Service workers require a secure context, so serve Fuelora over HTTPS (for example through a reverse proxy) or from `localhost`. Then open the site in Safari, tap **Share** → **Add to Home Screen**. In standalone mode the layout switches to a bottom tab bar (Dashboard, Charts, Vehicles, Log fuel and **More** for stats/import/settings) with safe-area support, a solid status bar and no blurred top bar. Set `FUELORA_COOKIE_SECURE=1` when using HTTPS.
 
 ## Backups
 

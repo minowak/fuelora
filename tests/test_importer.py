@@ -53,6 +53,7 @@ def test_import_page_and_confirm_flow(client):
     page = client.get("/import")
     assert page.status_code == 200
     assert "Fuelio export" in page.text
+    assert page.text.index("Upload CSV") < page.text.index("Nothing to preview yet")
 
     response = client.post(
         "/import/preview",
